@@ -1,0 +1,24 @@
+{
+  "domain": "unimplemented.fr",
+  "projects": [
+    {
+      "host": "appartri.unimplemented.fr",
+      "url": "https://appartri.unimplemented.fr/",
+      "alive": true,
+      "name": "Appartri",
+      "tagline": "Score apartment listings against your own criteria",
+      "description": "A Firefox extension that adds a score out of 100 to every listing on SeLoger, Leboncoin and Bien'ici, based on what matters to you: commute times, neighborhoods, nearby supermarkets, budget, energy class. No account, no tracking.",
+      "icon": "https://appartri.unimplemented.fr/favicon.ico",
+      "tags": [
+        "Firefox extension",
+        "Real estate",
+        "Île-de-France"
+      ],
+      "repo": "https://github.com/RodolpheThienard/appartri",
+      "order": 1,
+      "first_seen": "2026-12-08",
+      "seen_alive": true
+    }
+  ],
+  "updated": "2026-12-08T20:10:00+00:00"
+}

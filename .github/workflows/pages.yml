@@ -1,0 +1,53 @@
+name: Discover projects & deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *" # daily, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # Start from the currently deployed list so hosts and first_seen dates
+      # survive between runs without committing anything to the repo.
+      - name: Fetch live projects.json
+        run: curl -fsSL "${{ steps.pages.outputs.base_url }}/projects.json" -o live.json && mv live.json projects.json || echo "no live copy yet, using repo seed"
+
+      - name: Discover *.unimplemented.fr
+        run: python3 scripts/discover.py
+
+      - name: Assemble site
+        # Publish everything in the repo (CNAME, …) except tooling.
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git*' --exclude _site --exclude scripts \
+            --exclude overrides.json --exclude README.md --exclude publish-clean.sh ./ _site/
+
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

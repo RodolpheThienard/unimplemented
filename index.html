@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unimplemented!() — side projects</title>
+<meta name="description" content="Small, useful things built under unimplemented.fr.">
+<meta property="og:title" content="unimplemented!()">
+<meta property="og:description" content="Small, useful things built under unimplemented.fr.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f7d64a'/><text x='16' y='23' font-family='monospace' font-size='15' font-weight='700' fill='%23111' text-anchor='middle'>!()</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Gochi+Hand&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4f2ec;
+    --rule: #e3e0d6;
+    --ink: #151515;
+    --ink-2: #55524c;
+    --ink-3: #8d8980;
+    --red: #e5483a;
+    --yellow: #f7d64a;
+    --pink: #f7a8c8;
+    --green: #9fe0b0;
+    --blue: #a9c8f5;
+    --sand: #f1dfa7;
+    --mint: #bdebd9;
+    --pixel: "Jersey 10", "Space Mono", monospace;
+    --hand: "Gochi Hand", cursive;
+    --mono: "Space Mono", ui-monospace, monospace;
+    --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--paper); color: var(--ink); scroll-behavior: smooth; }
+  body {
+    font: 16px/1.55 var(--sans);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; position: relative; }
+
+  /* ---------- top bar ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--rule);
+    font: 700 10px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+  .bar nav { display: flex; align-items: center; gap: 4px; }
+  .bar nav a { text-decoration: none; padding: 7px 10px; border-radius: 3px; display: inline-flex; gap: 6px; align-items: center; }
+  .bar nav a:hover { background: var(--paper); }
+  .bar nav a.on { background: var(--yellow); }
+  .bar .mark { width: 14px; height: 14px; border-radius: 50%; background: var(--red); margin-right: 8px; box-shadow: inset 0 0 0 3px #fff, 0 0 0 1px var(--red); }
+  .bar .right { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--ink); }
+  .btn-sm { margin-left: 8px; padding: 5px 10px; border: 1.5px solid var(--ink); border-radius: 3px; text-decoration: none; background: #fff; }
+  .btn-sm:hover { background: var(--ink); color: #fff; }
+
+  /* ---------- shared bits ---------- */
+  .hand { font-family: var(--hand); color: var(--ink-2); }
+  .pixel { font-family: var(--pixel); font-weight: 400; line-height: .85; letter-spacing: .01em; }
+  .tape {
+    display: inline-block; font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .06em;
+    padding: 4px 10px; background: var(--c, var(--yellow));
+    clip-path: polygon(2% 0, 98% 4%, 100% 50%, 97% 100%, 1% 96%, 0 50%);
+  }
+  .tape.h { font: 15px var(--hand); text-transform: none; letter-spacing: 0; padding: 3px 12px; }
+  .strip { position: absolute; width: 70px; height: 22px; background: rgba(169, 200, 245, .65); z-index: 3; }
+  .strip.y { background: rgba(247, 214, 74, .7); }
+  .strip.p { background: rgba(247, 168, 200, .7); }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; text-align: center; padding: 110px 0 120px; }
+  .hero .hello { font-size: 19px; margin-bottom: 6px; }
+  .namebox { position: relative; display: inline-block; padding: 14px 26px 6px; border: 1.5px solid var(--red); background: rgba(255,255,255,.55); }
+  .namebox::before, .namebox::after, .namebox i::before, .namebox i::after {
+    content: ""; position: absolute; width: 7px; height: 7px; background: #fff; border: 1.5px solid var(--red);
+  }
+  .namebox::before { top: -5px; left: -5px; } .namebox::after { top: -5px; right: -5px; }
+  .namebox i::before { bottom: -5px; left: -5px; } .namebox i::after { bottom: -5px; right: -5px; }
+  .namebox h1 { font-size: clamp(40px, 11.5vw, 128px); white-space: nowrap; }
+  .namebox h1 b { color: var(--red); font-weight: 400; }
+  .namebox small { display: block; font: 700 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 8px 0 6px; }
+  .namebox small::before { content: "● "; color: var(--red); }
+  .hero .lede { font: 500 clamp(22px, 3vw, 30px)/1.25 var(--sans); letter-spacing: -.02em; margin: 34px auto 0; max-width: 560px; }
+  .ico { display: inline-grid; place-items: center; width: 1em; height: 1em; vertical-align: -.12em; }
+  .cta { display: inline-block; margin-top: 30px; background: var(--ink); color: #fff; text-decoration: none; font: 700 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 10px 16px; box-shadow: 3px 3px 0 var(--yellow); }
+  .cta:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--yellow); }
+  .float { position: absolute; }
+  .namebox .float { white-space: nowrap; z-index: 2; }
+  .f1 { top: -16px; left: -34px; transform: rotate(-5deg); --c: var(--green); }
+  .f2 { top: -14px; right: -30px; transform: rotate(4deg); --c: var(--sand); }
+  .f3 { bottom: -18px; left: -46px; transform: rotate(-3deg); --c: var(--yellow); }
+  .f4 { bottom: -20px; right: -40px; transform: rotate(4deg); --c: var(--mint); }
+  .avatar { position: absolute; width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font: 26px var(--pixel); }
+  .a1 { top: 330px; left: 12%; background: var(--pink); transform: rotate(-8deg); }
+  .a2 { top: 350px; right: 13%; background: var(--blue); transform: rotate(7deg); }
+  .arrow { position: absolute; stroke: var(--ink); fill: none; stroke-width: 1.6; stroke-linecap: round; }
+
+  /* ---------- section heads ---------- */
+  .head { margin: 30px 0 34px; }
+  .head .hand { font-size: 18px; }
+  .head h2 { font-size: clamp(56px, 9vw, 104px); }
+  .head .meta { font: 700 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-top: 10px; }
+
+  /* ---------- project cards ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 44px 32px; }
+  .card { position: relative; text-decoration: none; display: flex; flex-direction: column; }
+  .card .date {
+    align-self: flex-start; font: 700 10px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+    background: #e8e1d2; padding: 7px 18px 6px 14px; clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
+  }
+  .card .date::before { content: "● "; }
+  .card .frame { position: relative; background: #e8e1d2; padding: 0 14px 14px; }
+  .card .shot { aspect-ratio: 4/3; overflow: hidden; position: relative; background: var(--bg, var(--blue)); display: grid; place-items: center; transition: transform .25s; }
+  .card:hover .shot { transform: rotate(-1deg) scale(1.01); }
+  .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .shot .gen { text-align: center; }
+  .card .shot .gen .pixel { font-size: 120px; color: var(--ink); }
+  .card .shot .gen .url { font: 700 11px var(--mono); background: #fff; padding: 3px 8px; border: 1.5px solid var(--ink); }
+  .card .shot .gen .fav { width: 46px; height: 46px; margin: 0 auto 6px; image-rendering: auto; }
+  .card .strip { top: -10px; right: -18px; transform: rotate(35deg); }
+  .card .body { padding: 18px 2px 0; }
+  .card h3 { font: 600 24px var(--sans); letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+  .card h3 .live { font: 700 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 2px 6px; border: 1.5px solid currentColor; color: #2c8a45; }
+  .card.down h3 .live { color: var(--ink-3); }
+  .card .tagline { font: 19px var(--hand); color: var(--ink-2); margin-top: 2px; }
+  .card .desc { color: var(--ink-2); font-size: 14.5px; margin-top: 10px; }
+  .card .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .card .links { display: flex; gap: 16px; margin-top: 16px; font: 700 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .card .links a { text-decoration: none; border-bottom: 1.5px solid var(--ink); padding-bottom: 1px; position: relative; z-index: 4; }
+  .card .links a:hover { color: var(--red); border-color: var(--red); }
+  .card .stretch { position: absolute; inset: 0; z-index: 2; }
+
+  .todo { border: 2px dashed #cfc9bb; display: grid; place-items: center; min-height: 340px; align-self: start; aspect-ratio: 4/4.4; text-align: center; padding: 30px; transform: rotate(.6deg); }
+  .todo .pixel { font-size: 54px; }
+  .todo .hand { font-size: 19px; margin-top: 8px; }
+  .todo code { display: inline-block; margin-top: 16px; font: 12px var(--mono); background: var(--sand); padding: 6px 10px; text-align: left; }
+
+  /* ---------- notes strip ---------- */
+  .notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin: 120px 0 0; }
+  .note { width: 170px; padding: 14px; background: var(--c); font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; clip-path: polygon(1% 2%, 99% 0, 100% 97%, 0 100%); }
+  .note b { display: block; font: 34px var(--pixel); letter-spacing: 0; text-transform: none; margin-top: 4px; }
+  .note:nth-child(1) { transform: rotate(-2deg); } .note:nth-child(2) { transform: rotate(1.5deg); } .note:nth-child(3) { transform: rotate(-1deg); }
+
+  /* ---------- footer ---------- */
+  .talk { text-align: center; padding: 120px 0 60px; }
+  .smiley { width: 96px; height: 96px; }
+  .talk h2 { font-size: clamp(60px, 10vw, 112px); margin-top: 18px; }
+  .talk .hand { font-size: 19px; max-width: 420px; margin: 10px auto 0; }
+  .socials { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+  .socials a { text-decoration: none; font: 700 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; border: 1.5px solid var(--ink); background: #fff; padding: 8px 12px; }
+  .socials a:hover { background: var(--yellow); }
+  footer { border-top: 1px solid var(--rule); font: 700 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  footer .wrap { display: flex; justify-content: space-between; padding: 18px 24px; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 600px) { .bar .dot { display: none; } .bar nav a { padding: 7px 7px; } .namebox { padding: 10px 14px 4px; } .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .float, .avatar { display: none; } .hero { padding: 70px 0 80px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <nav>
+      <span class="mark"></span>
+      <a href="#top" class="on">★ Home</a>
+      <a href="#projects">▦ Projects</a>
+      <a href="#contact">✎ Contact</a>
+    </nav>
+    <div class="right">
+      <span class="dot" style="background:var(--yellow)"></span>
+      <span class="dot" style="background:var(--pink)"></span>
+      <span class="dot" style="background:var(--green)"></span>
+      <a class="btn-sm" href="https://github.com/RodolpheThienard">✉ GitHub</a>
+    </div>
+  </div>
+</div>
+
+<header class="wrap hero" id="top">
+  <span class="avatar a1">!</span>
+  <span class="avatar a2">()</span>
+
+  <div class="hand hello">this is</div>
+  <div class="namebox"><i></i>
+    <span class="float tape f1">make things</span>
+    <span class="float tape f2">ship small</span>
+    <span class="float tape h f3">side projects</span>
+    <span class="float tape h f4">open source ✓</span>
+    <h1 class="pixel">unimplemented<b>!()</b></h1>
+    <small>open to new ideas and good problems</small>
+  </div>
+  <p class="lede">I build the small tools <span class="ico">◎</span> that should already exist <span class="ico" style="color:var(--red)">✻</span></p>
+  <a class="cta" href="#projects">▸ See the projects</a>
+</header>
+
+<main class="wrap" id="projects">
+  <div class="head">
+    <div class="hand">explore my work!</div>
+    <h2 class="pixel">FEATURED WORKS</h2>
+    <div class="meta" id="count"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="notes">
+    <div class="note" style="--c:var(--blue)">Projects<b id="n-total">–</b></div>
+    <div class="note" style="--c:var(--sand)">Live now<b id="n-live">–</b></div>
+    <div class="note" style="--c:var(--mint)">Last scan<b id="n-scan">–</b></div>
+  </div>
+</main>
+
+<section class="wrap talk" id="contact">
+  <svg class="smiley" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill="#f7d64a" stroke="#151515" stroke-width="3"/>
+    <ellipse cx="36" cy="40" rx="5" ry="9" fill="#151515"/>
+    <ellipse cx="64" cy="40" rx="5" ry="9" fill="#151515"/>
+    <circle cx="24" cy="60" r="7" fill="#f7a8c8"/><circle cx="76" cy="60" r="7" fill="#f7a8c8"/>
+    <path d="M30 62 Q50 82 70 62" fill="none" stroke="#151515" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <h2 class="pixel">LET'S TALK</h2>
+  <p class="hand">Got an idea, a bug report, or a tool you wish existed? Open an issue or say hi. I read every message.</p>
+  <div class="socials">
+    <a href="https://github.com/RodolpheThienard">GitHub</a>
+    <a href="https://github.com/RodolpheThienard/unimplemented/issues">Suggest a project</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>© <span id="year"></span> Rodolphe Thienard</span><span>*.unimplemented.fr</span></div></footer>
+
+<script>
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tapes = ["var(--yellow)", "var(--pink)", "var(--green)", "var(--blue)", "var(--sand)", "var(--mint)"];
+  const bgs = ["var(--blue)", "var(--yellow)", "var(--pink)", "var(--green)", "var(--sand)"];
+  const strips = ["", " y", " p"];
+  const fmt = d => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  function card(p, i) {
+    const name = p.name || p.host.split(".")[0];
+    const gen = `<div class="gen">${p.icon ? `<img class="fav" src="${esc(p.icon)}" alt="" onerror="this.remove()">` : ""}<div class="pixel">${esc(name[0].toUpperCase())}</div><span class="url">${esc(p.host)}</span></div>`;
+    const shot = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.outerHTML=this.dataset.gen" data-gen="${esc(gen)}">` : gen;
+    const tags = (p.tags || []).map((t, j) => `<span class="tape" style="--c:${tapes[(i + j) % tapes.length]};transform:rotate(${(j % 2 ? 1.5 : -1.5)}deg)">${esc(t)}</span>`).join("");
+    return `
+      <article class="card${p.alive ? "" : " down"}" style="transform:rotate(${i % 2 ? .5 : -.5}deg)">
+        <span class="date">${esc(fmt(p.first_seen || Date.now()))}</span>
+        <div class="frame">
+          <span class="strip${strips[i % 3]}"></span>
+          <div class="shot" style="--bg:${p.color || bgs[i % bgs.length]}">${shot}</div>
+        </div>
+        <div class="body">
+          <h3>${esc(name)} <span class="live">${p.alive ? "live" : "offline"}</span></h3>
+          ${p.tagline ? `<div class="tagline">${esc(p.tagline)}</div>` : ""}
+          ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
+          ${tags ? `<div class="tags">${tags}</div>` : ""}
+          <div class="links"><a href="${esc(p.url)}">Visit ↗</a>${p.repo ? `<a href="${esc(p.repo)}">Source ↗</a>` : ""}</div>
+        </div>
+        <a class="stretch" href="${esc(p.url)}" aria-label="Open ${esc(name)}"></a>
+      </article>`;
+  }
+
+  const todo = `<div class="todo"><div><div class="pixel">NEXT ONE</div><div class="hand">something new is cooking…</div><code>fn next_project() {<br>&nbsp;&nbsp;unimplemented!()<br>}</code></div></div>`;
+
+  fetch("projects.json", { cache: "no-cache" })
+    .then(r => r.json())
+    .then(data => {
+      const list = data.projects.filter(p => !p.hidden);
+      const live = list.filter(p => p.alive).length;
+      document.getElementById("grid").innerHTML = list.map(card).join("") + todo;
+      document.getElementById("count").textContent = `${live} live · auto-discovered on *.unimplemented.fr`;
+      document.getElementById("n-total").textContent = list.length;
+      document.getElementById("n-live").textContent = live;
+      if (data.updated) document.getElementById("n-scan").textContent = new Date(data.updated).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    })
+    .catch(() => { document.getElementById("grid").innerHTML = todo; });
+</script>
+</body>
+</html>
